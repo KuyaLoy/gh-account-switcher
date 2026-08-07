@@ -1,0 +1,13 @@
+# your actual accounts - names, emails, usernames. never commit this.
+accounts.ini
+
+# machine report written by option S
+diagnostic.txt
+
+# superseded by switch.bat (G and S options) - kept locally, not published
+install-gh.bat
+check.bat
+
+# windows junk
+Thumbs.db
+desktop.ini
