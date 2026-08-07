@@ -33,7 +33,7 @@ if not defined CU set "CU=- not set -"
 echo     commits authored as : !CN!  ^<!CE!^>
 echo     github account      : !CU!
 echo.
-if /i "!CU!"=="%OWNER%" goto :GO
+if /i "!CU!"=="%OWNER%" goto :ASKMSG
 
 echo   ----------------------------------------------------------
 echo   WARNING - this repo belongs to %OWNER%, but git is currently
@@ -46,32 +46,53 @@ set /p "YN=  Push anyway? [Y/N] : "
 if /i not "!YN!"=="Y" goto :END
 echo.
 
-:GO
+:ASKMSG
+set "MSG="
+set /p "MSG=  Commit message [Enter for 'Update'] : "
+set MSG=!MSG:"=!
+if not defined MSG set "MSG=Update"
+echo.
+
+:: ---------- 1. local repo ----------
 if exist "%~dp0.git" goto :HAVEREPO
 echo   [1/5] git init
 git init
-goto :ADD
+git branch -M main
+goto :REMOTE
 
 :HAVEREPO
-echo   [1/5] already a git repo - skipping init
+echo   [1/5] already a git repo
 
-:ADD
-echo.
-echo   [2/5] staging
-git add -A
-echo.
-echo         files to be pushed:
-git diff --cached --name-only
-echo.
-
-echo   [3/5] commit
-git commit -m "GitHub account switcher for Windows"
-echo.
-
-echo   [4/5] branch and remote
-git branch -M main
+:REMOTE
+echo   [2/5] remote
 git remote remove origin >nul 2>&1
 git remote add origin %REPO%
+
+:: ---------- 3. sync with whatever is already on GitHub ----------
+echo   [3/5] syncing with GitHub
+git fetch origin main
+if errorlevel 1 goto :STAGE
+
+git rev-parse --verify HEAD >nul 2>&1
+if errorlevel 1 goto :ADOPT
+
+git pull --rebase origin main
+if errorlevel 1 goto :CONFLICT
+goto :STAGE
+
+:ADOPT
+echo         no local commits yet - adopting the history from GitHub
+git reset --mixed FETCH_HEAD
+
+:STAGE
+echo.
+echo   [4/5] staging and committing
+git add -A
+echo.
+echo         changed files:
+git diff --cached --name-only
+echo.
+git commit -m "!MSG!"
 echo.
 
 echo   [5/5] push
@@ -84,6 +105,18 @@ echo   ==========================================================
 echo     DONE
 echo     https://github.com/KuyaLoy/gh-account-switcher
 echo   ==========================================================
+goto :FIN
+
+:CONFLICT
+echo.
+echo   ----------------------------------------------------------
+echo   The rebase hit a conflict. Nothing was pushed.
+echo   Fix the marked files, then run:
+echo       git add .
+echo       git rebase --continue
+echo   Or abandon the attempt with:
+echo       git rebase --abort
+echo   ----------------------------------------------------------
 goto :FIN
 
 :FAIL

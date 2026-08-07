@@ -1,5 +1,8 @@
 # GitHub Account Switcher
 
+Switch between a personal and a work GitHub account on Windows without
+re-typing config or fighting the credential manager.
+
 One file: `switch.bat`. Double-click it.
 
 It checks GitHub CLI, installs it if missing, verifies the account is really
@@ -76,7 +79,16 @@ Editable by hand. Don't use `|` or `!` inside any value.
 - GitHub CLI — press `G` to install. Without it, switching still works, but
   the account can't be verified before switching.
 
+## push.bat
+
+Publishes this folder to `github.com/KuyaLoy/gh-account-switcher`.
+
+It refuses to push blind: it reads the account currently selected by
+`switch.bat` first, and warns if it isn't the account that owns the repo. Then
+it syncs with whatever is already on GitHub (rebase) before pushing, so it
+works for the first push and for every update after.
+
 ## Other files
 
-`install-gh.bat` and `check.bat` are now redundant — everything they did is
-inside `switch.bat` under `G` and `S`. Safe to delete.
+`install-gh.bat` and `check.bat` are redundant — everything they did is inside
+`switch.bat` under `G` and `S`. Safe to delete.
