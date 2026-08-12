@@ -170,9 +170,16 @@ echo     commit email : !SM!
 echo     github user  : !SU!
 
 if "!SK!"=="-" goto :SW_NOSSH
+if not exist "!SK!" goto :SW_BADKEY
 set "SKF=!SK:\=/!"
 git config --global core.sshCommand "ssh -i \"!SKF!\" -o IdentitiesOnly=yes"
 echo     ssh key      : !SK!
+goto :SW_GH
+
+:SW_BADKEY
+git config --global --unset core.sshCommand >nul 2>&1
+echo     ssh key      : NOT FOUND - !SK!
+echo                    cleared core.sshCommand rather than set a bad one
 goto :SW_GH
 
 :SW_NOSSH
@@ -227,8 +234,12 @@ echo.
 echo   SSH key is optional. Leave it blank if you clone with https.
 set "NK="
 set /p "NK=  Full path to SSH private key : "
-set NK=!NK:"=!
-if not defined NK set "NK=-"
+if not defined NK goto :ADD_NOKEY
+set NK=%NK:"=%
+if defined NK goto :ADD_VALIDATE
+:ADD_NOKEY
+set "NK=-"
+:ADD_VALIDATE
 
 set "BAD="
 if not "!NL!"=="!NL:|=!" set "BAD=1"

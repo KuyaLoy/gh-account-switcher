@@ -49,8 +49,12 @@ echo.
 :ASKMSG
 set "MSG="
 set /p "MSG=  Commit message [Enter for 'Update'] : "
-set MSG=!MSG:"=!
-if not defined MSG set "MSG=Update"
+if not defined MSG goto :MSGDEF
+set MSG=%MSG:"=%
+if defined MSG goto :MSGOK
+:MSGDEF
+set "MSG=Update"
+:MSGOK
 echo.
 
 :: ---------- 1. local repo ----------
